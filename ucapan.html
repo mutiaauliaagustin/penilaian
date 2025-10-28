@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Memories</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: radial-gradient(circle at center, #0f172a 0%, #1e293b 30%, #334155 60%, #475569 90%);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+      cursor: crosshair;
+      transition: background 1s ease;
+    }
+
+    /* 🌟 Bintang */
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.8;
+    }
+    .star.small { width: 1px; height: 1px; animation: twinkle 3s ease-in-out infinite; box-shadow: 0 0 2px rgba(59,130,246,0.6); }
+    .star.medium { width: 2px; height: 2px; animation: twinkle 2.5s ease-in-out infinite; box-shadow: 0 0 4px rgba(59,130,246,0.7); }
+    .star.large { width: 3px; height: 3px; animation: twinkle 2s ease-in-out infinite; box-shadow: 0 0 6px rgba(59,130,246,0.8); }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* 🌌 Nebula efek biru-ungu dingin */
+    .nebula {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      animation: drift 25s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .nebula:nth-child(1) { background: radial-gradient(circle, #3b82f6, transparent); }
+    .nebula:nth-child(2) { background: radial-gradient(circle, #1e40af, transparent); animation-delay: -8s; }
+    .nebula:nth-child(3) { background: radial-gradient(circle, #6366f1, transparent); animation-delay: -16s; }
+
+    @keyframes drift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(60px, 80px) scale(1.2); }
+    }
+
+    /* 📸 Foto */
+    .photo-item {
+      position: absolute;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 0 20px rgba(59,130,246,0.4);
+      opacity: 0;
+      animation: fadeIn 2s ease forwards;
+      transition: opacity 0.6s ease-in-out;
+      border: 2px solid rgba(255,255,255,0.6);
+      cursor: pointer;
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: scale(0) rotate(180deg); filter: blur(10px); }
+      100% { opacity: 1; transform: scale(1) rotate(0); filter: blur(0); }
+    }
+
+    /* ✨ Hover fullscreen (tanpa klik) */
+    .fullscreen-preview {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent; /* Hapus all black, cuma blur */
+      backdrop-filter: blur(15px);
+      z-index: 9999;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.5s ease;
+      pointer-events: none;
+    }
+
+    .fullscreen-preview.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .fullscreen-preview .preview-img {
+      max-width: 90vw;
+      max-height: 90vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 0;
+      /* Hapus box-shadow */
+      border: none;
+      transform: scale(0.7) rotate(-5deg) translateY(20px);
+      transition: transform 0.5s ease;
+      filter: brightness(1.1);
+    }
+
+    .fullscreen-preview.active .preview-img {
+      transform: scale(1) rotate(0deg) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Nebula -->
+  <div class="nebula" style="width: 400px; height: 400px; top: 10%; left: 20%;"></div>
+  <div class="nebula" style="width: 500px; height: 500px; bottom: 15%; right: 15%;"></div>
+  <div class="nebula" style="width: 350px; height: 350px; top: 50%; left: 40%;"></div>
+
+  <!-- Preview besar -->
+  <div class="fullscreen-preview" id="fullscreenPreview">
+    <img class="preview-img" id="previewImg" src="" alt="">
+  </div>
+
+  <script>
+    // 🌟 Bintang
+    const starCount = 200;
+    const sizes = ['small','small','medium','large'];
+    for (let i=0;i<starCount;i++){
+      const s=document.createElement('div');
+      s.className=`star ${sizes[Math.floor(Math.random()*sizes.length)]}`;
+      s.style.top=Math.random()*100+"vh";
+      s.style.left=Math.random()*100+"vw";
+      s.style.animationDelay=Math.random()*3+"s";
+      document.body.appendChild(s);
+    }
+
+    // 📸 Foto
+    const total = 100;
+    const cols = 10;
+    const rows = 10;
+    const cellW = window.innerWidth / cols;
+    const cellH = window.innerHeight / rows;
+    const photos = [];
+
+    for (let i = 0; i < total; i++) {
+      const img = document.createElement("img");
+      img.className = "photo-item";
+      img.src = `foto${i + 1}.jpg`;
+      img.style.animationDelay = (i * 0.03) + "s";
+      document.body.appendChild(img);
+
+      const gridX = (i % cols) * cellW + cellW / 2;
+      const gridY = Math.floor(i / cols) * cellH + cellH / 2;
+      const offsetX = (Math.random() - 0.5) * cellW * 0.4;
+      const offsetY = (Math.random() - 0.5) * cellH * 0.4;
+      const baseX = gridX + offsetX;
+      const baseY = gridY + offsetY;
+      const orbitSize = 10 + Math.random() * 20;
+      const speed = 0.15 + Math.random() * 0.25;
+      const startAngle = Math.random() * Math.PI * 2;
+
+      photos.push({ img, baseX, baseY, orbitSize, speed, startAngle });
+    }
+
+    // Hover fullscreen (tanpa klik)
+    const preview = document.getElementById("fullscreenPreview");
+    const previewImg = document.getElementById("previewImg");
+
+    photos.forEach(p => {
+      p.img.addEventListener("mouseenter", () => {
+        previewImg.src = p.img.src;
+        preview.classList.add("active");
+      });
+    });
+
+    // Klik di mana saja untuk tutup
+    preview.addEventListener("click", () => {
+      preview.classList.remove("active");
+    });
+
+    // Animasi foto melayang lembut
+    function animate() {
+      const now = Date.now() / 1000;
+      for (const p of photos) {
+        const angle = now * p.speed + p.startAngle;
+        const x = p.baseX + Math.cos(angle) * p.orbitSize;
+        const y = p.baseY + Math.sin(angle) * p.orbitSize;
+        p.img.style.left = `${x - 35}px`;
+        p.img.style.top = `${y - 35}px`;
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
